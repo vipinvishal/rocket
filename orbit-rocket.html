@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBIT AI LABS — Boost Your Brand</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Sora:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --black:#000005;
+    --ink:#ffffff;
+    --muted:#9aa3c0;
+    --gold:#ffcf6b;
+    --cyan:#4fd6ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{background:var(--black);color:var(--ink);font-family:'Sora',sans-serif;overflow-x:hidden;}
+  ::selection{background:var(--cyan);color:#000;}
+
+  /* particle canvas fixed behind everything */
+  #space{position:fixed;inset:0;z-index:1;}
+  /* launch ignition flash */
+  #flash{position:fixed;inset:0;z-index:60;pointer-events:none;background:#fff;
+    opacity:0;mix-blend-mode:screen;}
+
+  /* ---------- nav (UETA minimal) ---------- */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:1.5rem 2.6rem;}
+  .logo{font-family:'Anton';font-size:1.3rem;letter-spacing:.18em;display:flex;align-items:center;gap:.5rem;}
+  .logo .dot{width:10px;height:10px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%,var(--gold),var(--cyan));
+    box-shadow:0 0 14px var(--cyan);}
+  .nav-right{display:flex;align-items:center;gap:1.6rem;font-size:.85rem;}
+  .nav-right a{color:var(--ink);text-decoration:none;opacity:.9;transition:.3s;}
+  .nav-right a:hover{opacity:1;color:var(--cyan);}
+  .talk{border:1px solid rgba(255,255,255,.3);padding:.5rem 1.1rem;border-radius:30px;}
+  .talk:hover{border-color:var(--cyan);box-shadow:0 0 20px rgba(79,214,255,.4);}
+  .burger{display:flex;flex-direction:column;gap:5px;cursor:pointer;}
+  .burger span{width:26px;height:2px;background:#fff;}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;z-index:10;height:100vh;display:flex;align-items:center;}
+  .hero-copy{padding-left:2.6rem;max-width:46vw;}
+  .hero h1{font-family:'Anton';font-size:clamp(3.5rem,10vw,10rem);line-height:.84;
+    letter-spacing:.01em;text-transform:uppercase;
+    text-shadow:0 4px 60px rgba(0,0,0,.8);}
+  .hero h1 .sheen{background:linear-gradient(180deg,#fff 30%,#9fb6d8);
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .hero p{margin-top:1.6rem;max-width:420px;font-size:1.05rem;line-height:1.55;color:#cdd4ec;font-weight:300;}
+  .hero p b{font-weight:600;color:#fff;}
+  .hero .play{display:inline-flex;align-items:center;gap:.7rem;margin-top:2rem;
+    font-size:.85rem;color:var(--muted);}
+  .hero .play .circle{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+    display:flex;align-items:center;justify-content:center;font-size:.7rem;}
+
+  .scroll-hint{position:fixed;bottom:1.6rem;left:50%;transform:translateX(-50%);z-index:20;
+    font-size:.62rem;letter-spacing:.4em;text-transform:uppercase;color:var(--muted);
+    animation:bob 2.4s ease-in-out infinite;}
+  @keyframes bob{0%,100%{opacity:.4;}50%{opacity:1;}}
+
+  /* ---------- big scroll text band ---------- */
+  .band{position:relative;z-index:10;min-height:70vh;display:flex;align-items:center;
+    justify-content:center;overflow:hidden;}
+  .band .marquee{white-space:nowrap;font-family:'Anton';text-transform:uppercase;
+    font-size:clamp(3rem,11vw,11rem);letter-spacing:.02em;
+    color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.35);
+    will-change:transform;}
+  .band .marquee.fill{-webkit-text-stroke:0;color:#fff;text-shadow:0 0 50px rgba(79,214,255,.3);}
+
+  /* ---------- expertise section ---------- */
+  .expertise{position:relative;z-index:10;padding:8rem 2.6rem;max-width:1200px;margin:0 auto;}
+  .expertise .tag{font-size:.72rem;letter-spacing:.4em;text-transform:uppercase;color:var(--cyan);margin-bottom:1.4rem;}
+  .expertise h2{font-family:'Anton';font-size:clamp(2.4rem,6vw,5rem);line-height:.95;text-transform:uppercase;
+    max-width:900px;}
+  .expertise h2 .stroke{color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.4);}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin-top:4rem;}
+  .tile{border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:2.2rem;
+    background:rgba(255,255,255,.02);transition:.4s;position:relative;overflow:hidden;}
+  .tile:hover{transform:translateY(-6px);border-color:rgba(79,214,255,.4);
+    background:rgba(79,214,255,.04);}
+  .tile .n{font-family:'Anton';font-size:1rem;color:var(--gold);letter-spacing:.1em;}
+  .tile h3{font-size:1.3rem;margin:1rem 0 .7rem;font-weight:600;}
+  .tile p{color:var(--muted);font-size:.92rem;line-height:1.6;font-weight:300;}
+
+  /* ---------- statement ---------- */
+  .statement{position:relative;z-index:10;padding:10rem 2.6rem;text-align:center;}
+  .statement p{font-family:'Anton';text-transform:uppercase;
+    font-size:clamp(1.6rem,4.5vw,3.4rem);line-height:1.15;max-width:1000px;margin:0 auto;
+    color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.45);}
+  .statement p span{color:#fff;-webkit-text-stroke:0;text-shadow:0 0 40px rgba(255,207,107,.4);}
+
+  /* ---------- final ---------- */
+  .final{position:relative;z-index:10;padding:9rem 2.6rem 6rem;text-align:center;}
+  .final h2{font-family:'Anton';font-size:clamp(3rem,9vw,8rem);text-transform:uppercase;line-height:.9;}
+  .final h2 .g{background:linear-gradient(120deg,var(--gold),var(--cyan));
+    -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+  .final .talk-big{display:inline-block;margin-top:2.5rem;font-size:.9rem;letter-spacing:.18em;
+    text-transform:uppercase;border:1px solid var(--cyan);color:#fff;padding:1.1rem 2.6rem;
+    border-radius:40px;text-decoration:none;transition:.35s;}
+  .final .talk-big:hover{background:var(--cyan);color:#000;box-shadow:0 0 40px rgba(79,214,255,.5);}
+
+  footer{position:relative;z-index:10;padding:3rem 2.6rem;border-top:1px solid rgba(255,255,255,.08);
+    display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;
+    font-size:.75rem;letter-spacing:.1em;color:#5a6488;text-transform:uppercase;}
+
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 1.1s ease,transform 1.1s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+
+  @media(max-width:860px){
+    .hero{align-items:flex-end;padding-bottom:12vh;}
+    .hero-copy{max-width:92vw;} .grid{grid-template-columns:1fr;}
+    nav{padding:1.1rem 1.3rem;} .nav-right a:not(.talk){display:none;}
+    .hero-copy,.expertise{padding-left:1.3rem;padding-right:1.3rem;}
+  }
+</style>
+</head>
+<body>
+<canvas id="space"></canvas>
+<div id="flash"></div>
+
+<nav>
+  <div class="logo"><span class="dot"></span>ORBIT</div>
+  <div class="nav-right">
+    <a href="#expertise">Expertise</a>
+    <a href="#contact" class="talk">Let's talk</a>
+    <div class="burger"><span></span><span></span></div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-copy">
+    <h1>Boost<br>Your<br><span class="sheen">Brand</span></h1>
+    <p>We create <b>digital experiences</b> at the intersection between <b>design</b> and <b>artificial intelligence</b> — engineered for the void, built to launch.</p>
+    <div class="play"><span class="circle">▶</span> Watch the mission reel</div>
+  </div>
+</section>
+
+<!-- SCROLL TEXT BAND -->
+<section class="band">
+  <div class="marquee" id="m1">AREA OF EXPERTISE — AREA OF EXPERTISE — AREA OF EXPERTISE —</div>
+</section>
+
+<!-- EXPERTISE -->
+<section class="expertise" id="expertise">
+  <div class="reveal">
+    <div class="tag">What we do</div>
+    <h2>We craft <span class="stroke">tech-based</span> experiences that put your brand into orbit.</h2>
+  </div>
+  <div class="grid">
+    <div class="tile reveal"><div class="n">01</div><h3>Brand Systems</h3><p>Identity built like a launch vehicle — every element engineered to carry your mission further.</p></div>
+    <div class="tile reveal"><div class="n">02</div><h3>Immersive 3D</h3><p>Spline and WebGL worlds that turn a homepage into a moment people remember and share.</p></div>
+    <div class="tile reveal"><div class="n">03</div><h3>AI Experiences</h3><p>Interfaces that think — generative, adaptive, and personal to every visitor who lands.</p></div>
+    <div class="tile reveal"><div class="n">04</div><h3>Motion & Story</h3><p>Scroll-driven narrative that reveals your product the way a countdown reveals a launch.</p></div>
+    <div class="tile reveal"><div class="n">05</div><h3>Product Design</h3><p>From first wireframe to shipped interface, designed for clarity at the speed of light.</p></div>
+    <div class="tile reveal"><div class="n">06</div><h3>Growth Engineering</h3><p>Fast, high-converting builds — premium sites launched in days, not quarters.</p></div>
+  </div>
+</section>
+
+<!-- SCROLL TEXT BAND 2 -->
+<section class="band">
+  <div class="marquee fill" id="m2">DESIGN × INTELLIGENCE — DESIGN × INTELLIGENCE — DESIGN × INTELLIGENCE —</div>
+</section>
+
+<!-- STATEMENT -->
+<section class="statement">
+  <p class="reveal">Applying a <span>cross-disciplinary expertise</span> in crafting and executing tech-based solutions to <span>optimize</span> every brand we launch.</p>
+</section>
+
+<!-- FINAL -->
+<section class="final" id="contact">
+  <div class="reveal">
+    <h2>Ready to<br><span class="g">launch?</span></h2>
+    <a href="#" class="talk-big">Let's talk →</a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 ORBIT AI LABS</span>
+  <span>Design × Intelligence</span>
+  <span>Built for the void</span>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+
+const canvas=document.getElementById('space');
+const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,0.1,1000);
+camera.position.z=42;
+
+/* ============ STARFIELD ============ */
+function makeStars(count,spread,size,colors){
+  const g=new THREE.BufferGeometry();
+  const pos=new Float32Array(count*3),col=new Float32Array(count*3);
+  for(let i=0;i<count;i++){
+    pos[i*3]=(Math.random()-0.5)*spread;
+    pos[i*3+1]=(Math.random()-0.5)*spread;
+    pos[i*3+2]=(Math.random()-0.5)*spread;
+    const c=new THREE.Color(colors[Math.floor(Math.random()*colors.length)]);
+    col[i*3]=c.r;col[i*3+1]=c.g;col[i*3+2]=c.b;
+  }
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  g.setAttribute('color',new THREE.BufferAttribute(col,3));
+  return new THREE.Points(g,new THREE.PointsMaterial({size,transparent:true,opacity:.9,
+    vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+}
+const starsFar=makeStars(2200,260,0.28,[0xffffff,0xffffff,0xffcf6b,0xff5577,0x4fd6ff]);
+const starsNear=makeStars(700,160,0.5,[0xffffff,0x4fd6ff,0xffcf6b]);
+scene.add(starsFar,starsNear);
+
+/* ============ PARTICLE ROCKET ============ */
+// Build a rocket silhouette by sampling points inside a parametric rocket body.
+// Color by vertical position: gold at nose -> cyan at engines.
+const rocket=new THREE.Group();
+scene.add(rocket);
+
+const N=24000;                       // denser shell for a sharper silhouette
+const pos=new Float32Array(N*3);     // live (animated) positions
+const target=new Float32Array(N*3);  // final rocket-form positions
+const scatter=new Float32Array(N*3); // starting scattered positions
+const col=new Float32Array(N*3);
+const twk=new Float32Array(N);       // per-particle twinkle phase
+const delay=new Float32Array(N);     // per-particle assembly delay 0..1
+const gold=new THREE.Color(0xffcf6b);
+const mid=new THREE.Color(0xffffff);
+const cyan=new THREE.Color(0x4fd6ff);
+
+// rocket profile: radius as function of height h in [-1,1] (h=1 nose, h=-1 engines)
+function radiusAt(h){
+  if(h>0.7) return (1-h)/0.3*0.55;            // nose cone
+  if(h>-0.55) return 0.55 + (0.7-h)*0.03;      // body (slight taper)
+  if(h>-0.78) return 0.55 + (-0.55-h)*2.2;     // flare to engine skirt
+  return 0.0;
+}
+let idx=0;
+for(let i=0;i<N;i++){
+  let h, useFin=false;
+  // 22% of points form three fins
+  if(Math.random()<0.22){
+    useFin=true;
+    h=-0.55+Math.random()*0.3; // fin vertical span
+  } else {
+    h=Math.random()*2-1;
+  }
+  const maxR=radiusAt(h);
+  if(maxR<=0){ i--; continue; }
+  const ang=Math.random()*Math.PI*2;
+  // tighter shell bias (0.88..1.0) for a crisp, sharp silhouette
+  const rr=maxR*(0.88+0.12*Math.random());
+  let x=Math.cos(ang)*rr;
+  let z=Math.sin(ang)*rr;
+  let y=h*3.4; // scale height
+
+  if(useFin){
+    // place fins as flat triangular blades on 3 sides
+    const finAng=Math.floor(Math.random()*3)*(Math.PI*2/3);
+    const blade=0.9+Math.random()*0.9; // outward reach
+    const drop=(-0.55-h)/0.3; // 0..1
+    x=Math.cos(finAng)*(0.55+blade*(0.3+Math.random()*0.7));
+    z=Math.sin(finAng)*(0.55+blade*(0.3+Math.random()*0.7));
+    y=(h-0.0)*3.4 - drop*1.2;
+  }
+
+  // final rocket-form position
+  target[idx*3]=x; target[idx*3+1]=y; target[idx*3+2]=z;
+
+  // scattered start: random point out in the starfield sphere
+  const sa=Math.random()*Math.PI*2, sb=Math.acos(Math.random()*2-1);
+  const sr=22+Math.random()*60;
+  scatter[idx*3]  =Math.sin(sb)*Math.cos(sa)*sr;
+  scatter[idx*3+1]=Math.cos(sb)*sr;
+  scatter[idx*3+2]=Math.sin(sb)*Math.sin(sa)*sr;
+
+  // start the particle scattered
+  pos[idx*3]=scatter[idx*3];
+  pos[idx*3+1]=scatter[idx*3+1];
+  pos[idx*3+2]=scatter[idx*3+2];
+
+  // assembly: bottom of rocket locks in first, nose last (countdown feel)
+  delay[idx]=THREE.MathUtils.clamp((y+4)/7.4*0.55+Math.random()*0.4,0,1);
+  twk[idx]=Math.random()*Math.PI*2;
+
+  // color gradient by height (y from ~ +3.4 nose to ~ -4 engines)
+  const t=(y+4)/7.4; // 0 bottom -> 1 top
+  let c;
+  if(t>0.5){ c=mid.clone().lerp(gold,(t-0.5)*2); }
+  else { c=cyan.clone().lerp(mid,t*2); }
+  // engine glow: extra cyan at very bottom
+  if(y< -3) c=cyan.clone();
+  col[idx*3]=c.r; col[idx*3+1]=c.g; col[idx*3+2]=c.b;
+  idx++;
+}
+const COUNT=idx;
+const rg=new THREE.BufferGeometry();
+rg.setAttribute('position',new THREE.BufferAttribute(pos.slice(0,COUNT*3),3));
+rg.setAttribute('color',new THREE.BufferAttribute(col.slice(0,COUNT*3),3));
+const rocketMat=new THREE.PointsMaterial({
+  size:0.06,transparent:true,opacity:0.96,vertexColors:true,
+  blending:THREE.AdditiveBlending,depthWrite:false});
+const rocketPts=new THREE.Points(rg,rocketMat);
+rocket.add(rocketPts);
+const livePos=rg.attributes.position.array; // mutate this each frame
+
+// engine exhaust particles
+const ex=2000;
+const eg=new THREE.BufferGeometry();
+const epos=new Float32Array(ex*3),ecol=new Float32Array(ex*3);
+const espeed=new Float32Array(ex);
+for(let i=0;i<ex;i++){
+  const a=Math.random()*Math.PI*2, rad=Math.random()*0.5;
+  epos[i*3]=Math.cos(a)*rad; epos[i*3+1]=-4-Math.random()*3; epos[i*3+2]=Math.sin(a)*rad;
+  const c=cyan.clone().lerp(new THREE.Color(0xffffff),Math.random()*0.5);
+  ecol[i*3]=c.r;ecol[i*3+1]=c.g;ecol[i*3+2]=c.b;
+  espeed[i]=0.02+Math.random()*0.05;
+}
+eg.setAttribute('position',new THREE.BufferAttribute(epos,3));
+eg.setAttribute('color',new THREE.BufferAttribute(ecol,3));
+const exhaust=new THREE.Points(eg,new THREE.PointsMaterial({size:0.06,transparent:true,
+  opacity:0.6,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+rocket.add(exhaust);
+
+// tilt the rocket like the reference (diagonal)
+rocket.rotation.z=0.5;
+rocket.rotation.x=0.15;
+rocket.position.x=12;
+
+/* ============ assembly / state model ============ */
+const ASSEMBLE_DUR=3.2;              // seconds for intro fly-in
+const startTime=performance.now()*0.001;
+let introResetAt=startTime;          // restartable intro clock (after launch)
+const easeOut=t=>1-Math.pow(1-t,3);  // cubic ease-out
+let assembled=0;                     // final 0..1 form factor used for FX
+
+// per-particle outward scatter direction (normalized from center)
+const scatterDir=new Float32Array(COUNT*3);
+for(let i=0;i<COUNT;i++){
+  const j=i*3;
+  const x=target[j],y=target[j+1],z=target[j+2];
+  const len=Math.hypot(x,y,z)||1;
+  scatterDir[j]=x/len; scatterDir[j+1]=y/len; scatterDir[j+2]=z/len;
+}
+
+// LAUNCH state (one-shot)
+let launching=false, launchStart=0;
+const LAUNCH_DUR=2.6;
+const flashEl=document.getElementById('flash');
+
+// synthesized rumble via Web Audio (no files) — low sine + filtered noise swell
+let audioCtx=null;
+function playRumble(){
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=audioCtx, now=ctx.currentTime;
+    const master=ctx.createGain(); master.connect(ctx.destination);
+    master.gain.setValueAtTime(0.0001,now);
+    master.gain.exponentialRampToValueAtTime(0.7,now+0.12);   // punch
+    master.gain.exponentialRampToValueAtTime(0.18,now+0.9);   // sustain
+    master.gain.exponentialRampToValueAtTime(0.0001,now+2.4); // tail
+    // sub-bass sine sweep
+    const osc=ctx.createOscillator(); osc.type='sine';
+    osc.frequency.setValueAtTime(46,now);
+    osc.frequency.exponentialRampToValueAtTime(28,now+2.2);
+    const og=ctx.createGain(); og.gain.value=0.9;
+    osc.connect(og).connect(master);
+    // filtered white-noise roar
+    const buf=ctx.createBuffer(1,ctx.sampleRate*2.6,ctx.sampleRate);
+    const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
+    const noise=ctx.createBufferSource(); noise.buffer=buf;
+    const lp=ctx.createBiquadFilter(); lp.type='lowpass';
+    lp.frequency.setValueAtTime(900,now);
+    lp.frequency.exponentialRampToValueAtTime(120,now+2.2);
+    const ng=ctx.createGain(); ng.gain.value=0.5;
+    noise.connect(lp).connect(ng).connect(master);
+    osc.start(now); noise.start(now);
+    osc.stop(now+2.5); noise.stop(now+2.6);
+  }catch(e){/* audio blocked; visuals still play */}
+}
+
+function fireFlash(){
+  flashEl.style.transition='none'; flashEl.style.opacity='0.85';
+  requestAnimationFrame(()=>{ flashEl.style.transition='opacity 0.5s ease-out'; flashEl.style.opacity='0'; });
+}
+
+window.__triggerLaunch=()=>{
+  if(launching) return;
+  launching=true; launchStart=performance.now()*0.001;
+  fireFlash(); playRumble();
+};
+
+/* ============ interaction ============ */
+let mx=0,my=0,tx=0,ty=0;
+addEventListener('mousemove',e=>{mx=(e.clientX/innerWidth-0.5);my=(e.clientY/innerHeight-0.5);});
+let scrollY=0;addEventListener('scroll',()=>scrollY=window.scrollY,{passive:true});
+
+// scroll-scatter: rocket bursts apart as the hero scrolls away, reforms on return.
+function scrollForm(){
+  const burst=innerHeight*0.9;       // fully scattered by ~90vh scrolled
+  return 1-THREE.MathUtils.clamp(scrollY/burst,0,1);
+}
+
+function animate(){
+  const t=performance.now()*0.001;
+  const elapsed=t-introResetAt;
+
+  /* ----- compute overall form factor: intro AND scroll gate it ----- */
+  const introP=THREE.MathUtils.clamp(elapsed/ASSEMBLE_DUR,0,1);
+  const sForm=scrollForm();
+  // launch progress (0..1) once triggered
+  let launchP=0;
+  if(launching){ launchP=THREE.MathUtils.clamp((t-launchStart)/LAUNCH_DUR,0,1); }
+  // formP=1 means fully assembled rocket; 0 means scattered
+  const formP = Math.min(introP, sForm) * (1-launchP);
+  assembled=formP;
+
+  // position every particle by blending scatter <-> target, plus launch streak
+  if(formP<0.999 || launching || !animate._lockedOnce){
+    for(let i=0;i<COUNT;i++){
+      const j=i*3;
+      // per-particle eased form (bottom locks first during intro window)
+      const local=THREE.MathUtils.clamp((formP-delay[i]*0.45)/(1-delay[i]*0.45),0,1);
+      const e=easeOut(local);
+      let X=scatter[j]  +(target[j]  -scatter[j]  )*e;
+      let Y=scatter[j+1]+(target[j+1]-scatter[j+1])*e;
+      let Z=scatter[j+2]+(target[j+2]-scatter[j+2])*e;
+      // LAUNCH: streak upward + outward, accelerating, fading
+      if(launching){
+        const lp=easeOut(launchP);
+        const accel=launchP*launchP;
+        Y += accel*90;                              // shoot up the y-axis (rocket's local up)
+        X += scatterDir[j]  *lp*14;                 // slight outward spread
+        Z += scatterDir[j+2]*lp*14;
+      }
+      livePos[j]=X; livePos[j+1]=Y; livePos[j+2]=Z;
+    }
+    rg.attributes.position.needsUpdate=true;
+    animate._lockedOnce = (formP>=0.999 && !launching);
+  }
+
+  // fade the whole rocket out at the very end of launch
+  rocketMat.opacity = launching ? 0.96*(1-easeOut(THREE.MathUtils.clamp((launchP-0.6)/0.4,0,1))) : 0.96;
+  // after launch completes, reset so the rocket flies back in
+  if(launching && launchP>=1){ launching=false; rocketMat.opacity=0; introResetAt=t; animate._lockedOnce=false; }
+
+  /* ----- twinkle: gentle point-size pulse once mostly assembled ----- */
+  rocketMat.size=0.06 + 0.02*Math.sin(t*2.5)* (0.4+0.6*assembled);
+
+  // rocket gentle rotation + mouse parallax orbit (ramps in as it assembles)
+  rocket.rotation.y+=0.0025*assembled;
+  tx+=(mx*0.4-tx)*0.05; ty+=(my*0.4-ty)*0.05;
+  rocket.rotation.x=0.15+ty*assembled;
+  rocket.rotation.z=0.5 - tx*0.5*assembled;
+  rocket.position.y=Math.sin(t*0.6)*0.6*assembled;
+
+  // exhaust animation — ignites when formed, ROARS during launch
+  const ep=eg.attributes.position.array;
+  exhaust.material.opacity = launching
+    ? 0.9*(1-easeOut(THREE.MathUtils.clamp((launchP-0.7)/0.3,0,1)))
+    : 0.6*THREE.MathUtils.clamp((assembled-0.7)/0.3,0,1);
+  for(let i=0;i<ex;i++){
+    ep[i*3+1]-=espeed[i]*(launching ? 3.5 : assembled);
+    if(ep[i*3+1]<-7){ const a=Math.random()*Math.PI*2,rad=Math.random()*0.4;
+      ep[i*3]=Math.cos(a)*rad; ep[i*3+1]=-4; ep[i*3+2]=Math.sin(a)*rad; }
+  }
+  eg.attributes.position.needsUpdate=true;
+
+  starsFar.rotation.y+=0.0002; starsNear.rotation.y+=0.0004;
+  camera.position.x+=(mx*4-camera.position.x)*0.03;
+  camera.position.y+=(-my*4-camera.position.y)*0.03;
+  camera.position.z=42 - scrollY*0.004;
+  // ignition screen-shake: strong at t=0, decays over first ~0.55s of launch
+  if(launching){
+    const shake=Math.max(0,1-launchP/0.21);   // ~0.55s of LAUNCH_DUR
+    const amp=shake*shake*1.4;
+    camera.position.x+=(Math.random()-0.5)*amp;
+    camera.position.y+=(Math.random()-0.5)*amp;
+  }
+  camera.lookAt(rocket.position.x*0.4,0,0);
+  renderer.render(scene,camera);
+  requestAnimationFrame(animate);
+}
+animate();
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  // move rocket more central on small screens
+  rocket.position.x = innerWidth<860 ? 0 : 12;
+});
+if(innerWidth<860) rocket.position.x=0;
+
+/* ============ launch triggers on "Let's talk" ============ */
+document.querySelectorAll('.talk, .talk-big').forEach(btn=>{
+  btn.addEventListener('click',e=>{
+    // fire the launch from the hero view: scroll to top, then ignite
+    if(window.scrollY>40){
+      e.preventDefault();
+      window.scrollTo({top:0,behavior:'smooth'});
+      setTimeout(()=>window.__triggerLaunch(),650);
+    } else {
+      e.preventDefault();
+      window.__triggerLaunch();
+    }
+  });
+});
+
+/* ============ marquee parallax ============ */
+const m1=document.getElementById('m1'),m2=document.getElementById('m2');
+addEventListener('scroll',()=>{
+  m1.style.transform=`translateX(${-scrollY*0.15}px)`;
+  m2.style.transform=`translateX(${-200+scrollY*0.12}px)`;
+},{passive:true});
+
+/* ============ reveal ============ */
+const io=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){
+    const sib=Array.from(e.target.parentNode.children).indexOf(e.target);
+    e.target.style.transitionDelay=(e.target.classList.contains('tile')?sib*0.07:0)+'s';
+    e.target.classList.add('in');
+  }
+}),{threshold:.2});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>
